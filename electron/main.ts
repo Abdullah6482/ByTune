@@ -1,6 +1,7 @@
 /** ByTune desktop — Electron main process. */
 import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, Menu, nativeImage, powerMonitor, protocol, screen, session, shell, Tray } from "electron";
 import type { NativeImage } from "electron";
+import { Agent, setGlobalDispatcher } from "undici";
 import { pathToFileURL } from "url";
 import * as fs from "fs";
 import * as path from "path";
@@ -31,6 +32,9 @@ import { buildTrayMenu, closeAction } from "./close-to-tray";
 import { placeOnScreen, readWindowState } from "./window-state";
 import { getWindowActivity, hideWindow, trackWindowActivity } from "./window-activity";
 import type { Track } from "../src/types";
+
+// YouTube's response headers exceed Undici's 16 KiB default.
+setGlobalDispatcher(new Agent({ maxHeaderSize: 64 * 1024 }));
 
 const isDev = !!process.env.VITE_DEV_SERVER_URL;
 const isMac = process.platform === "darwin";
